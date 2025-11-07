@@ -198,10 +198,12 @@ export default new Vuex.Store({
             }
         },
         isLoggedIn: state => {
-            return state.auth.code !== null &&
+            // 支持本地用户认证和Spotify认证
+            return (state.auth.code !== null &&
                 state.auth.token !== null &&
                 state.auth.refresh !== null &&
-                state.auth.expiryDate !== null;
+                state.auth.expiryDate !== null) || 
+                state.userInfo.id !== '';
         },
         isAuthExpired: (state, getters) => {
             if (!getters.isLoggedIn) {
@@ -382,6 +384,80 @@ export default new Vuex.Store({
             } else {
                 await copy(url);
                 await dispatch('addSnack', {text: 'Share URL copied to clipboard!'});
+            }
+        },
+
+        // 本地用户认证
+        login: async ({commit, state}, {email, password}) => {
+            try {
+                const response = await fetch('http://localhost:8081/api/auth/login', { 
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+                
+                commit('userInfo', data);
+                await state.platform.downloader.cacheState();
+                return data;
+            } catch (error) {
+                console.error('Login failed:', error);
+                throw error;
+            }
+        },
+
+        register: async ({commit, state}, {username, email, password}) => {
+            try {
+                const response = await fetch('http://localhost:8081/api/auth/register', { 
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password })
+                });
+                const data = await response.json();
+                
+                return data;
+            } catch (error) {
+                console.error('Register failed:', error);
+                throw error;
+            }
+        },
+
+        updateProfile: async ({commit, state}, userData) => {
+            try {
+                const response = await fetch('http://localhost:8081/api/user/profile', { 
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData)
+                });
+                const data = await response.json();
+                
+                commit('userInfo', data);
+                await state.platform.downloader.cacheState();
+                return data;
+            } catch (error) {
+                console.error('Update profile failed:', error);
+                throw error;
+            }
+        },
+
+        logout: async ({commit, state}) => {
+            try {
+                await fetch('http://localhost:8081/api/auth/logout', { method: 'POST' });
+                
+                commit('userInfo', {
+                    id: '',
+                    name: '',
+                    mail: '',
+                    country: '',
+                    followers: 0,
+                    avatar: 'img/no-user.jpg',
+                    phone: '',
+                    address: ''
+                });
+                await state.platform.downloader.cacheState();
+            } catch (error) {
+                console.error('Logout failed:', error);
+                throw error;
             }
         },
         processAuth: async ({dispatch, commit, state}) => {

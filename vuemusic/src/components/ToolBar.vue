@@ -66,6 +66,44 @@
                         </v-list-item-content>
                     </v-list-item>
 
+                    <v-divider class="my-2"></v-divider>
+
+                    <v-list-item to="/login" v-if="!$store.getters.isLoggedIn">
+                        <v-list-item-icon>
+                            <v-icon>mdi-login</v-icon>
+                        </v-list-item-icon>
+                        <v-list-item-content>
+                            <v-list-item-title>登录</v-list-item-title>
+                        </v-list-item-content>
+                    </v-list-item>
+
+                    <v-list-item to="/register" v-if="!$store.getters.isLoggedIn">
+                        <v-list-item-icon>
+                            <v-icon>mdi-account-plus</v-icon>
+                        </v-list-item-icon>
+                        <v-list-item-content>
+                            <v-list-item-title>注册</v-list-item-title>
+                        </v-list-item-content>
+                    </v-list-item>
+
+                    <v-list-item to="/profile" v-if="$store.getters.isLoggedIn">
+                        <v-list-item-icon>
+                            <v-icon>mdi-account-circle</v-icon>
+                        </v-list-item-icon>
+                        <v-list-item-content>
+                            <v-list-item-title>个人中心</v-list-item-title>
+                        </v-list-item-content>
+                    </v-list-item>
+
+                    <v-list-item @click="$store.dispatch('logout')" color="primary" v-if="$store.getters.isLoggedIn">
+                        <v-list-item-icon>
+                            <v-icon>mdi-logout</v-icon>
+                        </v-list-item-icon>
+                        <v-list-item-content>
+                            <v-list-item-title>退出登录</v-list-item-title>
+                        </v-list-item-content>
+                    </v-list-item>
+
                     <v-list-item @click="$store.dispatch('spotifyLogout')" color="primary"
                                  v-if="$store.getters.isLoggedIn">
                         <v-list-item-icon>
