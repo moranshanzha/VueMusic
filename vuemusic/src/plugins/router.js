@@ -6,6 +6,21 @@ Vue.use(VueRouter)
 
 const routes = [
     {
+        path: '/login',
+        name: 'Login',
+        component: () => import('../views/Login')
+    },
+    {
+        path: '/register',
+        name: 'Register',
+        component: () => import('../views/Register')
+    },
+    {
+        path: '/profile',
+        name: 'Profile',
+        component: () => import('../views/Profile')
+    },
+    {
         path: '/',
         name: 'Home',
         component: Home
